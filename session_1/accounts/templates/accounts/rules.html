@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<!-- Rules page: create, edit, and delete monitoring rules along with their conditions -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rules</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+</head>
+<body>
+    <!-- Nav bar up top -->
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}" {% if page == 'home' %}class="active"{% endif %}>Home</a></li>
+            <li><a href="{% url 'report' %}" {% if page == 'report' %}class="active"{% endif %}>Report</a></li>
+            <li><a href="{% url 'config' %}" {% if page == 'config' %}class="active"{% endif %}>Config</a></li>
+            <li><a href="{% url 'rules' %}" {% if page == 'rules' %}class="active"{% endif %}>Rules</a></li>
+        </ul>
+        <ul class="nav-links nav-right">
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Two-pane layout: the sidebar lists rules, the main area is the editor -->
+    <div class="config-layout">
+        <aside class="config-sidebar">
+            <button type="button" class="btn btn-add-rule" onclick="resetForm()">+ Add Rule</button>
+            <hr>
+            <h3>All Rules</h3>
+            <!-- Saved rules are listed here; click one to edit it, hit the x to remove it -->
+            {% if rules %}
+                {% for rule in rules %}
+                <div class="saved-rule">
+                    <div class="saved-rule-content" onclick="loadRule({{ rule.id }})">
+                        <strong>{{ rule.name }}</strong>
+                        {% if rule.description %}
+                        <p>{{ rule.description }}</p>
+                        {% endif %}
+                    </div>
+                    <button type="button" class="btn-delete-rule" onclick="deleteRule({{ rule.id }}, '{{ rule.name|escapejs }}')" title="Delete rule">x</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-rules">No rules created yet.</p>
+            {% endif %}
+        </aside>
+
+        <!-- Main area where rules get edited -->
+        <main class="config-main">
+            <div class="content-card config-card">
+                <h2 id="formTitle">Create Rule</h2>
+                <!-- Hidden input that holds the rule ID while we're editing -->
+                <input type="hidden" id="editRuleId" value="">
+
+                {% csrf_token %}
+                <!-- Status messages pop up here (hidden until there's something to say) -->
+                <div id="statusMessage" class="status-message" style="display:none;"></div>
+
+                <!-- Name and description fields for the rule -->
+                <div class="rule-header-row">
+                    <div class="form-group rule-name-group">
+                        <label for="ruleName">Rule Name</label>
+                        <input type="text" id="ruleName" placeholder="Enter rule name">
+                    </div>
+                    <div class="form-group rule-desc-group">
+                        <label for="ruleDescription">Rule Description</label>
+                        <input type="text" id="ruleDescription" placeholder="Enter rule description">
+                    </div>
+                </div>
+
+                <!-- This is where each condition row lives -->
+                <div id="conditionsContainer">
+                    <div class="condition-row" data-index="0">
+                        <div class="condition-fields">
+                            <!-- Picks which transaction field this condition checks -->
+                            <select class="cond-field" onchange="updateValueInput(this)">
+                                <option value="acn">Account Number</option>
+                                <option value="cid">Customer ID</option>
+                                <option value="sfd">Source of Fund</option>
+                                <option value="aod">Account Opening Date</option>
+                                <option value="drcr">Debit/Credit</option>
+                                <option value="channel">Channel</option>
+                                <option value="amount">Transaction Amount</option>
+                                <option value="occupation">Occupation</option>
+                                <option value="narration">Narration</option>
+                                <option value="transaction_date">Transaction Date</option>
+                                <option value="gst_import">GST Import</option>
+                                <option value="cum_credit_amt">Cummulative Credit Amount</option>
+                                <option value="cum_debit_amt">Cummulative Debit Amount</option>
+                            </select>
+                            <!-- Value field; its type changes depending on the field picked above -->
+                            <input type="text" class="cond-value" placeholder="Enter value">
+                            <!-- Which comparison operator this condition should use -->
+                            <select class="cond-operator">
+                                <option value="lte">&lt;=</option>
+                                <option value="gte">&gt;=</option>
+                                <option value="lt">&lt;</option>
+                                <option value="gt">&gt;</option>
+                                <option value="eq">=</option>
+                                <option value="neq">!=</option>
+                            </select>
+                            <!-- How this condition ties into the next one (AND for now) -->
+                            <select class="cond-logic">
+                                <option value="">--</option>
+                                <option value="AND">AND</option>
+                            </select>
+                            <!-- Removes a condition; hidden when there's just one row left -->
+                            <button type="button" class="btn-remove" onclick="removeCondition(this)" title="Remove">x</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add another condition or save the rule -->
+                <div class="rule-actions">
+                    <button type="button" class="btn btn-add" onclick="addCondition()">+ Add More Condition</button>
+                    <button type="button" class="btn btn-save" onclick="saveRule()">Save Rule</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- All the rule-management logic lives in this inline script -->
+    <script>
+        // Retrieve the CSRF token from the hidden input
+        function getCSRFToken() {
+            const el = document.querySelector('[name=csrfmiddlewaretoken]');
+            return el ? el.value : '';
+        }
+
+        // Dynamically change the value input type based on the selected field
+        function updateValueInput(selectEl) {
+            const valInput = selectEl.closest('.condition-fields').querySelector('.cond-value');
+            const field = selectEl.value;
+            if (field === 'aod' || field === 'transaction_date') {
+                valInput.type = 'number';
+                valInput.placeholder = 'Enter days';
+                valInput.min = 0;
+            } else if (field === 'drcr') {
+                valInput.type = 'text';
+                valInput.placeholder = 'Dr or Cr';
+            } else if (field === 'amount' || field === 'gst_import') {
+                valInput.type = 'number';
+                valInput.placeholder = 'Enter value';
+                valInput.min = '';
+                valInput.max = '';
+            } else {
+                valInput.type = 'text';
+                valInput.placeholder = 'Enter value';
+            }
+        }
+
+        // Add a new empty condition row by cloning the first one
+        function addCondition() {
+            const container = document.getElementById('conditionsContainer');
+            const first = document.querySelector('.condition-row');
+            if (!first) return;
+            const template = first.cloneNode(true);
+            template.querySelector('.cond-field').value = 'acn';
+            template.querySelector('.cond-value').value = '';
+            template.querySelector('.cond-operator').value = 'lte';
+            template.querySelector('.cond-logic').value = '';
+            container.appendChild(template);
+            const sel = template.querySelector('.cond-field');
+            updateValueInput(sel);
+        }
+
+        // Remove a condition row (minimum one row)
+        function removeCondition(btn) {
+            const rows = document.querySelectorAll('.condition-row');
+            if (rows.length <= 1) return;
+            btn.closest('.condition-row').remove();
+        }
+
+        // Show a status/error message in the statusMessage div
+        function showMessage(msg, type) {
+            const el = document.getElementById('statusMessage');
+            el.textContent = msg;
+            el.className = 'status-message ' + type;
+            el.style.display = 'block';
+        }
+
+        // On page load, set the initial value input type
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstSel = document.querySelector('.cond-field');
+            if (firstSel) updateValueInput(firstSel);
+        });
+
+        // Reset the form to create a new rule (clear all fields)
+        function resetForm() {
+            document.getElementById('formTitle').textContent = 'Create Rule';
+            document.getElementById('editRuleId').value = '';
+            document.getElementById('ruleName').value = '';
+            document.getElementById('ruleDescription').value = '';
+            const container = document.getElementById('conditionsContainer');
+            while (container.children.length > 1) {
+                container.removeChild(container.lastChild);
+            }
+            const row = container.querySelector('.condition-row');
+            if (row) {
+                row.querySelector('.cond-field').value = 'acn';
+                row.querySelector('.cond-value').value = '';
+                row.querySelector('.cond-operator').value = 'lte';
+                row.querySelector('.cond-logic').value = '';
+                updateValueInput(row.querySelector('.cond-field'));
+            }
+            showMessage('', '');
+        }
+
+        // Delete a rule by ID with confirmation
+        function deleteRule(id, name) {
+            if (!confirm('Delete rule "' + name + '"?')) return;
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+                body: JSON.stringify({ action: 'delete', rule_id: id }),
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    showMessage('Rule deleted.', 'success');
+                    setTimeout(function() { location.reload(); }, 1000);
+                } else {
+                    showMessage(data.error || 'Failed to delete rule.', 'error');
+                }
+            })
+            .catch(function(err) {
+                showMessage('Error: ' + err.message, 'error');
+            });
+        }
+
+        // Load a rule's data into the form for editing
+        function loadRule(id) {
+            fetch('?id=' + id)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    showMessage(data.error, 'error');
+                    return;
+                }
+                document.getElementById('formTitle').textContent = 'Edit Rule';
+                document.getElementById('editRuleId').value = data.id;
+                document.getElementById('ruleName').value = data.name;
+                document.getElementById('ruleDescription').value = data.description;
+                const container = document.getElementById('conditionsContainer');
+                container.innerHTML = '';
+                data.conditions.forEach(function(cond, idx) {
+                    var row = document.createElement('div');
+                    row.className = 'condition-row';
+                    row.innerHTML = '<div class="condition-fields">' +
+                        '<select class="cond-field" onchange="updateValueInput(this)">' +
+                            '<option value="acn">Account Number</option>' +
+                            '<option value="cid">Customer ID</option>' +
+                            '<option value="sfd">Source of Fund</option>' +
+                            '<option value="aod">Account Opening Date</option>' +
+                            '<option value="drcr">Debit/Credit</option>' +
+                            '<option value="channel">Channel</option>' +
+                            '<option value="amount">Transaction Amount</option>' +
+                            '<option value="occupation">Occupation</option>' +
+                            '<option value="narration">Narration</option>' +
+                            '<option value="transaction_date">Transaction Date</option>' +
+                            '<option value="gst_import">GST Import</option>' +
+                            '<option value="cum_credit_amt">Cummulative Credit Amount</option>' +
+                            '<option value="cum_debit_amt">Cummulative Debit Amount</option>' +
+                        '</select>' +
+                        '<input type="text" class="cond-value" placeholder="Enter value">' +
+                        '<select class="cond-operator">' +
+                            '<option value="lte">&lt;=</option>' +
+                            '<option value="gte">&gt;=</option>' +
+                            '<option value="lt">&lt;</option>' +
+                            '<option value="gt">&gt;</option>' +
+                            '<option value="eq">=</option>' +
+                            '<option value="neq">!=</option>' +
+                        '</select>' +
+                        '<select class="cond-logic">' +
+                            '<option value="">--</option>' +
+                            '<option value="AND">AND</option>' +
+                        '</select>' +
+                        '<button type="button" class="btn-remove" onclick="removeCondition(this)">x</button>' +
+                    '</div>';
+                    container.appendChild(row);
+                    row.querySelector('.cond-field').value = cond.field;
+                    row.querySelector('.cond-value').value = cond.value;
+                    row.querySelector('.cond-operator').value = cond.operator;
+                    row.querySelector('.cond-logic').value = cond.logic || '';
+                    updateValueInput(row.querySelector('.cond-field'));
+                });
+                showMessage('', '');
+            })
+            .catch(function(err) {
+                showMessage('Error loading rule: ' + err.message, 'error');
+            });
+        }
+
+        // Save (create or update) a rule via AJAX POST
+        function saveRule() {
+            const name = document.getElementById('ruleName').value.trim();
+            const description = document.getElementById('ruleDescription').value.trim();
+            const editRuleId = document.getElementById('editRuleId').value;
+
+            if (!name) {
+                showMessage('Rule name is required.', 'error');
+                return;
+            }
+
+            const rows = document.querySelectorAll('.condition-row');
+            const conditions = [];
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const field = row.querySelector('.cond-field');
+                const operator = row.querySelector('.cond-operator');
+                const condValue = row.querySelector('.cond-value');
+                const logic = row.querySelector('.cond-logic');
+                if (!field || !operator || !condValue || !logic) {
+                    showMessage('Invalid condition row.', 'error');
+                    return;
+                }
+                const val = condValue.value.trim();
+                if (!val) {
+                    showMessage('Please fill in all condition values.', 'error');
+                    return;
+                }
+                conditions.push({
+                    field: field.value,
+                    operator: operator.value,
+                    value: val,
+                    logic: logic.value || '',
+                });
+            }
+
+            var payload = { name: name, description: description, conditions: conditions };
+            if (editRuleId) {
+                payload.rule_id = parseInt(editRuleId);
+            }
+
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+                body: JSON.stringify(payload),
+            })
+            .then(function(r) {
+                if (!r.ok) {
+                    return r.text().then(function(t) {
+                        throw new Error('HTTP ' + r.status + ': ' + t.substring(0, 200));
+                    });
+                }
+                return r.json();
+            })
+            .then(function(data) {
+                if (data.success) {
+                    var msg = data.is_update ? 'Rule updated successfully!' : 'Rule created successfully!';
+                    showMessage(msg, 'success');
+                    setTimeout(function() { location.reload(); }, 1500);
+                } else {
+                    showMessage(data.error || 'Failed to save rule.', 'error');
+                }
+            })
+            .catch(function(err) {
+                showMessage('Error: ' + err.message, 'error');
+            });
+        }
+    </script>
+</body>
+</html>

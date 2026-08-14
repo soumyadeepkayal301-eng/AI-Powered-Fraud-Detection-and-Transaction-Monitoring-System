@@ -1,0 +1,139 @@
+======================================
+ PROJECT SETUP INSTRUCTIONS
+======================================
+
+Prerequisites:
+  - Python 3.10+
+  - MySQL Server (running on localhost:3306)
+  - Git (optional)
+
+
+STEP 1: Copy the entire project folder to the new machine
+
+  Make sure all these files/folders are included:
+  - requirements.txt
+  - model/              (CSV data + pickle models + ML scripts)
+  - session_1/          (Django web app)
+  - db_setup_diractions.txt
+
+
+STEP 2: Create & activate a virtual environment
+
+  python -m venv .venv
+  .venv\Scripts\activate     (Windows)
+  source .venv/bin/activate  (Linux/Mac)
+
+
+STEP 3: Install dependencies
+
+  pip install -r requirements.txt
+  pip install mysqlclient
+
+
+STEP 4: Create the MySQL database
+
+  Open MySQL CLI or any MySQL client and run:
+
+  CREATE DATABASE soumadip_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+
+STEP 5: Update database credentials (if needed)
+
+  File: session_1/session_1/settings.py (line 79-92)
+
+  Update USER / PASSWORD / HOST / PORT if your MySQL setup differs.
+
+
+STEP 6: Run migrations to create tables
+
+  cd session_1
+  python manage.py migrate
+
+
+STEP 7: Copy data from CSV to the database
+
+  Option A - Using the web app (recommended):
+    1. Create a superuser:
+       python manage.py createsuperuser
+    2. Start the server:
+       python manage.py runserver
+    3. Log in at http://127.0.0.1:8000/
+    4. Go to Config page
+    5. Enable "Data Pulling" toggle
+    6. Click "Pull Data" button
+
+  Option B - Using Django shell (faster for bulk):
+    python manage.py shell
+
+    Then run:
+      from accounts.data_pull import run_data_pull
+      count = run_data_pull()
+      print(f"{count} records inserted")
+
+  This loads 500 random rows from model/Bank_transactions.csv
+  into the transaction_details table (defined in accounts/models.py).
+
+  To change how many rows are pulled per run, edit:
+    session_1/accounts/data_pull.py -> ROWS_PER_PULL
+
+
+STEP 8: Train ML models (optional, models are already pre-saved as .pickle)
+
+  The pre-trained pickle models are already included:
+  - model/gst_import.pickle
+  - model/high_value_credit_new_account.pickle
+  - model/New_account_followed_by_ATM_withdrowal.pickle
+
+  To retrain from scratch:
+    cd model
+    python model_gst_refund.py
+    python model_high_value_credit_new_account.py
+    python model_New_account_followed_by_ATM_withdrowal.py
+
+  Training data CSVs:
+  - model/Gst_refunds.csv
+  - model/High_value_credit_new_account.csv
+  - model/New_account_followed_by_ATM_withdrowal.csv
+
+
+STEP 9: Run the Django dev server
+
+  cd session_1
+  python manage.py runserver
+
+  Open browser at http://127.0.0.1:8000/
+
+
+======================================
+ DATA FILES TO COPY
+======================================
+
+  CSV datasets:
+    model/Bank_transactions.csv              (main transaction data)
+    model/Gst_refunds.csv                    (GST refund training data)
+    model/High_value_credit_new_account.csv  (high-value training data)
+    model/New_account_followed_by_ATM_withdrowal.csv  (ATM training data)
+
+  Pre-trained ML models:
+    model/gst_import.pickle
+    model/high_value_credit_new_account.pickle
+    model/New_account_followed_by_ATM_withdrowal.pickle
+
+  Excel exports (optional, copies of training data):
+    Gst_refunds.xlsx
+    High_value_credit_new_account.xlsx
+    New_account_followed_by_ATM_withdrowal.xlsx
+
+
+======================================
+ MIGRATIONS SUMMARY
+======================================
+
+  0001_initial.py   -> TransactionDetail model
+  0002_rule_rulecondition.py -> Rule + RuleCondition models
+  0003_...          -> removed closing_bal & added fields
+  0004_...          -> altered RuleCondition operator
+  0005_...          -> altered RuleCondition field
+
+  All migrations are already present in:
+    session_1/accounts/migrations/

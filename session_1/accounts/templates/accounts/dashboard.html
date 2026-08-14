@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Dashboard / home page: shows alert stats with a couple of charts -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+</head>
+<body>
+    <!-- Nav bar up top with links to the main pages -->
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}" {% if page == 'home' %}class="active"{% endif %}>Home</a></li>
+            <li><a href="{% url 'report' %}" {% if page == 'report' %}class="active"{% endif %}>Report</a></li>
+            <li><a href="{% url 'config' %}" {% if page == 'config' %}class="active"{% endif %}>Config</a></li>
+            <li><a href="{% url 'rules' %}" {% if page == 'rules' %}class="active"{% endif %}>Rules</a></li>
+        </ul>
+        <ul class="nav-links nav-right">
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Dashboard body: bar chart on the left, pie chart on the right -->
+    <div class="container" style="display:flex;gap:20px;align-items:flex-start;margin-top:80px;">
+        <div class="content-card" style="flex:2;max-width:900px;">
+            <h2>Alerts per Day (Last 7 Days)</h2>
+            <!-- Bar chart with daily alert counts, broken down by rule -->
+            <img src="data:image/png;base64,{{ bar_chart }}" alt="Bar Chart" style="width:100%;">
+        </div>
+        <div class="content-card" style="flex:1.2;max-width:500px;">
+            <h2>Total Alerts by Rule</h2>
+            {% if pie_chart %}
+            <!-- Pie chart with total alerts split out by rule -->
+            <img src="data:image/png;base64,{{ pie_chart }}" alt="Pie Chart" style="width:100%;">
+            {% else %}
+            <p>No alerts in the last 7 days.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

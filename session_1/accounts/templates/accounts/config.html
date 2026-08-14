@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- Config page: turn data pulling and the rule engine on or off -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Config</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+</head>
+<body>
+    <!-- Nav bar up top with links to the main pages -->
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}" {% if page == 'home' %}class="active"{% endif %}>Home</a></li>
+            <li><a href="{% url 'report' %}" {% if page == 'report' %}class="active"{% endif %}>Report</a></li>
+            <li><a href="{% url 'config' %}" {% if page == 'config' %}class="active"{% endif %}>Config</a></li>
+            <li><a href="{% url 'rules' %}" {% if page == 'rules' %}class="active"{% endif %}>Rules</a></li>
+        </ul>
+        <ul class="nav-links nav-right">
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Sidebar holds the toggles; the main content sits beside it -->
+    <div class="config-layout">
+        <aside class="config-sidebar">
+            <!-- Flip this switch to enable or disable data pulling -->
+            <div class="toggle-section">
+                <h3>Data Pulling</h3>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="dataPullingToggle"
+                           onchange="toggleSetting('data_pulling', this.checked)"
+                           {% if data_pulling_enabled %}checked{% endif %}>
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label" id="dataPullingStatus">
+                    {% if data_pulling_enabled %}On{% else %}Off{% endif %}
+                </span>
+            </div>
+
+            <!-- Flip this switch to enable or disable the rule engine -->
+            <div class="toggle-section">
+                <h3>Rule Engine</h3>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ruleEngineToggle"
+                           onchange="toggleSetting('rule_engine', this.checked)"
+                           {% if rule_engine_enabled %}checked{% endif %}>
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label" id="ruleEngineStatus">
+                    {% if rule_engine_enabled %}On{% else %}Off{% endif %}
+                </span>
+            </div>
+        </aside>
+
+        <!-- Main panel where the configuration options live -->
+        <main class="config-main">
+            <div class="content-card config-card">
+                <h2>Configuration</h2>
+
+                <!-- Show any status or error messages that came back -->
+                {% if status_message %}
+                <div class="status-message {{ status_type }}">
+                    {{ status_message }}
+                </div>
+                {% endif %}
+
+                <!-- Data pulling controls live here -->
+                <div class="pull-section">
+                    <h3>Data Pulling</h3>
+                    <p>Pull transaction data into the <code>transaction_details</code> table.</p>
+                    <button class="btn pull-btn" id="pullDataBtn" onclick="pullData()"
+                            {% if not data_pulling_enabled %}disabled{% endif %}>
+                        Pull Data
+                    </button>
+                </div>
+
+                <!-- Rule engine info and controls live here -->
+                <div class="pull-section">
+                    <h3>Rule Engine</h3>
+                    <p>When toggled ON, the scheduler (<code>scheduler.py</code>) runs the ML models every 10 seconds.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden form that carries the toggle changes to the server -->
+    <form id="toggleForm" method="POST" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" id="toggleAction">
+        <input type="hidden" name="enabled" id="toggleEnabled">
+    </form>
+
+    <!-- Hidden form that fires off the data pull -->
+    <form id="pullDataForm" method="POST" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="pull_data">
+    </form>
+
+    <!-- Small inline scripts powering the toggle and pull-data actions -->
+    <script>
+        function toggleSetting(key, enabled) {
+            document.getElementById('toggleAction').value = 'toggle_' + key;
+            document.getElementById('toggleEnabled').value = enabled;
+            document.getElementById('toggleForm').submit();
+        }
+
+        function pullData() {
+            document.getElementById('pullDataForm').submit();
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!-- Report page: view an alert summary or the full alert report -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}?v=5">
+</head>
+<body>
+    <!-- Nav bar up top -->
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}" {% if page == 'home' %}class="active"{% endif %}>Home</a></li>
+            <li><a href="{% url 'report' %}{% if section == 'summary' %}?section=summary{% endif %}" {% if page == 'report' %}class="active"{% endif %}>Report</a></li>
+            <li><a href="{% url 'config' %}" {% if page == 'config' %}class="active"{% endif %}>Config</a></li>
+            <li><a href="{% url 'rules' %}" {% if page == 'rules' %}class="active"{% endif %}>Rules</a></li>
+        </ul>
+        <ul class="nav-links nav-right">
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Sidebar on the left, report content on the right -->
+    <div class="rp-page">
+
+        <!-- Vertical sidebar linking to the different report sections -->
+        <aside class="rp-sidebar">
+            <div class="rp-label">Reports</div>
+            <a href="{% url 'report' %}?section=summary" class="rp-item {% if section == 'summary' %}rp-active{% endif %}">Alert Summary</a>
+            <a href="{% url 'report' %}?section=report" class="rp-item {% if section == 'report' %}rp-active{% endif %}">Alert Report</a>
+        </aside>
+
+        <!-- Where the report content actually gets rendered -->
+        <main class="rp-main">
+
+            <!-- Alert summary: total alert count plus a breakdown by rule -->
+            {% if section == 'summary' %}
+                <h2>Alert Summary</h2>
+
+                <!-- Filters the results by date range -->
+                <form class="rf-form" method="GET" action="{% url 'report' %}">
+                    <input type="hidden" name="section" value="summary">
+                    <div class="rf-row">
+                        <div class="rf-group">
+                            <label class="rf-label" for="from_date">From Date</label>
+                            <input class="rf-input" type="date" id="from_date" name="from_date" value="{{ from_date }}" required>
+                        </div>
+                        <div class="rf-group">
+                            <label class="rf-label" for="to_date">To Date</label>
+                            <input class="rf-input" type="date" id="to_date" name="to_date" value="{{ to_date }}" required>
+                        </div>
+                        <div class="rf-group rf-submit-group">
+                            <button class="rf-btn" type="submit">Submit</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Shows the total alert count and the rule-by-rule breakdown table -->
+                {% if alert_count is not None %}
+                    <div class="rf-result">
+                        <span class="rf-count">{{ alert_count }}</span>
+                        <span class="rf-text">alert(s) generated from <strong>{{ from_date }}</strong> to <strong>{{ to_date }}</strong></span>
+                    </div>
+
+                    <div class="rf-breakdown">
+                        <h3>Alert Breakdown by Rule</h3>
+                        <table class="rf-table">
+                            <thead>
+                                <tr>
+                                    <th>Rule Name</th>
+                                    <th>Alert Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in rule_breakdown %}
+                                <tr>
+                                    <td>{{ item.rule_name }}</td>
+                                    <td>{{ item.count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+
+            <!-- Alert report: a detailed list of every alert -->
+            {% elif section == 'report' %}
+                <h2>Alert Report</h2>
+
+                <!-- Filters the results by date range -->
+                <form class="rf-form" method="GET" action="{% url 'report' %}">
+                    <input type="hidden" name="section" value="report">
+                    <div class="rf-row">
+                        <div class="rf-group">
+                            <label class="rf-label" for="from_date">From Date</label>
+                            <input class="rf-input" type="date" id="from_date" name="from_date" value="{{ from_date }}" required>
+                        </div>
+                        <div class="rf-group">
+                            <label class="rf-label" for="to_date">To Date</label>
+                            <input class="rf-input" type="date" id="to_date" name="to_date" value="{{ to_date }}" required>
+                        </div>
+                        <div class="rf-group rf-submit-group">
+                            <button class="rf-btn" type="submit">Submit</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Table with every alert that fell inside the chosen date range -->
+                {% if alerts is not None %}
+                    <div class="rf-breakdown">
+                        <h3>All Alerts ({{ alerts|length }})</h3>
+                        <table class="rf-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Account No.</th>
+                                    <th>Customer ID</th>
+                                    <th>Rule Name</th>
+                                    <th>Date & Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alert in alerts %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ alert.acn }}</td>
+                                    <td>{{ alert.cid }}</td>
+                                    <td>{{ alert.rule_name }}</td>
+                                    <td>{{ alert.created_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" style="text-align:center;color:#999;padding:24px;">No alerts found in this date range.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+        </main>
+    </div>
+</body>
+</html>

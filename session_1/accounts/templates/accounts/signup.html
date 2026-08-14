@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Signup page: lets new users create an account -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+</head>
+<body>
+    <!-- Centered wrapper for the signup card -->
+    <div class="container">
+        <div class="login-card">
+            <h2>Sign Up</h2>
+
+            <!-- Show any status or error messages that came back -->
+            {% if status_message %}
+            <div class="status-message {{ status_type }}">
+                {{ status_message }}
+            </div>
+            {% endif %}
+
+            <!-- Signup form: username, email, password, plus a confirm-password check -->
+            <form method="POST" id="signupForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+                    <!-- Where client-side password validation errors are shown -->
+                    <div id="passwordErrors" class="status-message error" style="display:none;"></div>
+                </div>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+
+            <!-- Link back to the login page for folks who already have an account -->
+            <div class="forgot-link">
+                <a href="{% url 'login' %}">Already have an account? Log in</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password validation happens client-side in this script -->
+    <script src="{% static 'accounts/js/main.js' %}"></script>
+</body>
+</html>

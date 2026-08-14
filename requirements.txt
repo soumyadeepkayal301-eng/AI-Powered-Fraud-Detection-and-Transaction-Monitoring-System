@@ -1,0 +1,27 @@
+Django==5.2.11
+pandas>=2.3.0
+numpy>=2.2.0
+matplotlib>=3.10.0
+scikit-learn>=1.7.0
+mysqlclient>=2.2.0
+schedule>=1.2.0
+
+# pip install -r requirements.txt
+# How to create a virtual environment: python -m venv .venv
+
+# --- Django Model Migration Commands ---
+# After making changes to any models.py file, run:
+#   python manage.py makemigrations
+#   python manage.py migrate
+#
+# To see the SQL for a pending migration without applying it:
+#   python manage.py sqlmigrate accounts 0001
+#
+# To apply all migrations to the database:
+#   python manage.py migrate
+#
+# To apply migrations for a specific app only:
+#   python manage.py migrate accounts
+#
+# To list all migrations and their status:
+#   python manage.py showmigrations

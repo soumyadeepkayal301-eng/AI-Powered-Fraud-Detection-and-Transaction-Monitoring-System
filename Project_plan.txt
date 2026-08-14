@@ -1,0 +1,77 @@
+AI-Powered Monitoring, Detecting and Preventing Fraudulent Transactions 
+Internship Project -2026 
+1. Project Objective: 
+The goal of this project is to develop a robust system to monitor Banks and NBFCs 
+daily customer transactions and identify the behavior of the transaction by 
+leveraging AI-Powered Rules designed and developed using AI/ML model. The Rule 
+engine is the core of this project which must be robust and capable to identify 
+fraudulent transaction and notify the concerned team to prevent such transactions 
+to protect and secure customer’s any further lose. 
+2. Project Overview: 
+The project will consist of developing several key modules to facilitate the 
+automation and analysis of financial transactions. These modules will ensure 
+seamless API integration, analyze customer transactions, identify nature/patterns of 
+transactions and identify transaction which are fraudulent in nature, and send 
+notification to concerned to take preventive actions.   
+The project will designed / developed using Python-based AI system that can configure 
+monitoring rules, store rules in JSON format, fetch transaction data from database, analyze 
+transactions using AI/ML models, and generate alerts for suspicious activities. 
+3. Basic Architecture: 
+Rule Configuration UI → Rules JSON → Rule Engine Trigger → Fetch Transactions → Feature 
+Engineering → Random Forest Models → Alert Generation → Alert Table/UI 
+4. Modules and Milestones: 
+Milestone 1 (Weeks 1-2): Create Rules and Schema using Python 
+Objective: Design and develop UI to setup rule parameters and logical 
+rule conditions and save the rules schema into dataset in JSON format. 
+Task: 
+• Create rules 
+• Save rules 
+• Load rules 
+Rules Sample: - High Amount Transaction - Frequent cash credit - Customer profile mismatch 
+Copyright © 2026 - 2027 Kognitive Emerging Software Services LLP. All Rights Reserved 
+Rule Schema in JSON: 
+Example: 
+{ 
+"rules": [ 
+{ 
+"rule_id": "001", 
+"rule_name": "High Amount", 
+"parameters": { 
+"amount_threshold": 50000 
+} 
+} 
+] 
+} 
+Milestone 2 (Weeks 3-4): API to receive financial transactions 
+Objective: Design and develop API to received transaction data string 
+and extract relevant data field as per rule recommendation and Store 
+into database 
+Task: 
+Suggested transaction table fields: - txn_id - customer_id - amount - Occupation - txn_dt - drcr - txn_type ..Etc 
+Milestone 3 (Weeks 5-6):  Design and Develop AI/ML Module 
+Objective: Prepare AI/ML Random Forest Classifier module, prepare train 
+and test dataset. Apply the dataset on Module and check the accuracy of 
+the module. Once the module trained and tested perfectly and the use the 
+module to identify fraudulent transactions patters against the Rules 
+prepared in previous milestone. 
+Task: 
+Model 1: High Amount Detection 
+Model 2: Frequent cash credit 
+Model 3: Customer Profile mismatch 
+Copyright © 2026 - 2027 Kognitive Emerging Software Services LLP. All Rights Reserved 
+Milestone 4 (Weeks 6-7):  Alert generation against Fraudulent transaction 
+patters 
+Objective: Generate alerts and notify to the concerned team. The alerts 
+details must have identified rule id against which transaction is identified 
+as traudulent. 
+Task: 
+Use probability threshold: 
+if prediction = 1: 
+Generate_alert() 
+5. Technology Stack 
+• Python 
+•  UI Streamlit / Google Stitch 
+• MySQL 
+• scikit-learn library 
+• JSON 
+Copyright © 2026 - 2027 Kognitive Emerging Software Services LLP. All Rights Reserved 

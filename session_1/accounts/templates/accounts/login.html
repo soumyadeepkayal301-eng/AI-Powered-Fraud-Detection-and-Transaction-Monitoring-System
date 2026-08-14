@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Login page: signs in users who already have an account -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+</head>
+<body>
+    <!-- Centered wrapper for the sign-in card -->
+    <div class="container">
+        <div class="login-card">
+            <h2>Login</h2>
+
+            <!-- Show any status or error messages that came back -->
+            {% if status_message %}
+            <div class="status-message {{ status_type }}">
+                {{ status_message }}
+            </div>
+            {% endif %}
+
+            <!-- The sign-in form just needs a username and password -->
+            <form method="POST" id="loginForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                    <!-- Where client-side password validation errors are shown -->
+                    <div id="passwordErrors" class="status-message error" style="display:none;"></div>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+
+            <!-- Quick links to the forgot-password and signup pages -->
+            <div class="forgot-link">
+                <a href="{% url 'forgot_password' %}">Forgot Password?</a>
+            </div>
+            <div class="forgot-link">
+                <a href="{% url 'signup' %}">Don't have an account? Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password validation happens client-side in this script -->
+    <script src="{% static 'accounts/js/main.js' %}"></script>
+</body>
+</html>

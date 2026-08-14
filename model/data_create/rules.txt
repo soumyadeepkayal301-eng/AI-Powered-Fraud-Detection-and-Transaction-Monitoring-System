@@ -1,0 +1,31 @@
+rule no 1 
+-----------
+name - gst refund
+
+conditions
+---------
+account opening date  < 90
+narration = gst
+drcr = cr
+
+
+rule no 2
+-----------------
+name - High value credit in new account
+
+conditions
+----------
+account opening date < 90
+narration != premature
+Cummulative Credit Amount > 500000
+
+rule no 3 
+------------------
+name - New account followed by ATM withdrawal
+
+conditions
+----------
+account opening date < 30
+cummulative credit amount > 50000
+cummulative debit amount > 40000
+channel = amt

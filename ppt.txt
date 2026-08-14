@@ -1,0 +1,80 @@
+================================================================================
+                   BANK TRANSACTION MONITORING SYSTEM
+================================================================================
+
+------------------------------------------------------------------------
+SLIDE 1: TITLE
+------------------------------------------------------------------------
+Bank Transaction Monitoring System
+An Intelligent Fraud Detection & Alerting Platform
+[Your Name] | [Guide Name] | [Institution] | July 2026
+
+------------------------------------------------------------------------
+SLIDE 2: PROBLEM & SOLUTION
+------------------------------------------------------------------------
+Problem:
+- Millions of daily transactions — manual monitoring is slow & error-prone
+- Fraud patterns evolve — static rule-based systems cannot keep up
+- Key scenarios: suspicious GST refunds, high-value credits in new accounts,
+  new accounts followed by ATM withdrawals
+
+Solution:
+- Django web app pulls CSV data into MySQL in batches
+- 3 trained Decision Tree ML models detect fraud patterns
+- Custom rule engine + background scheduler (every 10s)
+- Dashboard with charts, date-filtered reports, and config toggles
+
+Tech: Django | Python | MySQL | Scikit-learn | HTML/CSS/JS | Matplotlib
+
+------------------------------------------------------------------------
+SLIDE 3: ML MODELS & DATABASE
+------------------------------------------------------------------------
+ML Models (Decision Tree Classifier, Scikit-learn):
+1) GST Refund Detection     — features: AOD age, narration flag, DR/CR
+2) High Value Credit New Acct — features: AOD age, narration, cum. credit
+3) New Acct + ATM Withdrawal  — features: AOD age, cum. credit/debit, channel
+
+Database Tables:
+- transaction_details: acn, cid, aod, drcr, amount, channel, narration, ...
+- alert_details:      acn, cid, rule_id, rule_name, created_at
+- rules:              name, description, conditions (JSON)
+- config_settings:    key (unique), value (boolean toggle)
+
+------------------------------------------------------------------------
+SLIDE 4: WEB APPLICATION FEATURES
+------------------------------------------------------------------------
+Pages & Functionality:
+- Login / Signup — password policy validation (4-12 chars, 1 uppercase, 1 special)
+- Dashboard — bar chart (alerts/day by rule) + pie chart (total distribution)
+- Reports — Alert Summary (count + breakdown) & Alert Report (detailed table),
+  both filterable by date range
+- Config — toggle Data Pulling & Rule Engine on/off; manual "Pull Data" button
+- Rules Manager — create/edit/delete conditions (field + operator + value)
+- Scheduler — runs rule engine every 10s via daemon thread, logs results
+
+------------------------------------------------------------------------
+SLIDE 5: RESULTS & DEMO FLOW
+------------------------------------------------------------------------
+- Pulls CSV in batches of 1000, tracks offset to avoid duplicates
+- Processes 20 unprocessed records per run every 10 seconds
+- Prevents duplicate alerts per (account, rule) pair
+- Charts show 7-day alert trends and rule-wise distribution
+
+Demo Flow:
+1. Login → 2. Config: Enable Data Pulling → Pull Data
+3. Config: Enable Rule Engine (scheduler starts automatically)
+4. Dashboard: View live bar & pie charts
+5. Reports: Select date range → view summary or detailed alert list
+6. Rules Manager: Create custom monitoring rules with conditions
+
+------------------------------------------------------------------------
+SLIDE 6: CONCLUSION
+------------------------------------------------------------------------
+- End-to-end bank transaction monitoring system built successfully
+- ML models detect suspicious patterns with good accuracy
+- Real-time dashboard with actionable insights
+- Modular design — easy to add new models
+- Future scope: email alerts, cloud deployment, streaming data,
+  advanced ML models (XGBoost, Neural Networks), role-based access
+
+Thank you!
