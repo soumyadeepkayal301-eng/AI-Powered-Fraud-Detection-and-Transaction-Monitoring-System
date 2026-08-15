@@ -12,8 +12,8 @@ build/
 # Django
 *.log
 session_1/db.sqlite3
-session_1/.pull_offset
-session_1/.rule_engine_stats.json
+session_1/accounts/.pull_offset
+session_1/accounts/.rule_engine_stats.json
 staticfiles/
 media/
 

@@ -1,6 +1,7 @@
 # Report page — shows an alert summary or full alert list, filterable by date
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
+from django.utils import timezone
 from accounts.models import AlertDetail
 from django.db.models import Count
 from datetime import datetime
@@ -23,8 +24,8 @@ def report_view(request):
     qs = None
     if from_date and to_date:
         try:
-            fd = datetime.strptime(from_date, '%Y-%m-%d')
-            td = datetime.strptime(to_date, '%Y-%m-%d')
+            fd = timezone.make_aware(datetime.strptime(from_date, '%Y-%m-%d'))
+            td = timezone.make_aware(datetime.strptime(to_date, '%Y-%m-%d'))
             td = td.replace(hour=23, minute=59, second=59)  # Cover the whole of the end day
             qs = AlertDetail.objects.filter(
                 created_at__gte=fd,
